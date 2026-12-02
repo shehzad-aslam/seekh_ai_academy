@@ -51,6 +51,7 @@ fun LibraryTabScreen(
     onStarClick: () -> Unit,
     onOpenBook: (StoryBook) -> Unit,
     onOpenGame: (String) -> Unit,
+    onOpenColoringStudio: () -> Unit = {},
     onOpenAiStoryCreator: () -> Unit = {},
     onOpenLanguageSettings: () -> Unit = {},
     onSpeakText: (String) -> Unit
@@ -568,6 +569,80 @@ fun LibraryTabScreen(
                             }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
+                    }
+
+                    // 1c. Featured "Coloring & Learn Studio" Banner Card (Direct Launch into the 8-Mode Creative Studio!)
+                    item {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp)
+                                .bouncyClick(scaleDown = 0.96f, onClick = onOpenColoringStudio),
+                            shape = RoundedCornerShape(22.dp),
+                            color = Color.White,
+                            shadowElevation = 5.dp,
+                            border = BorderStroke(1.5.dp, Color(0xFFD8B4FE))
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            listOf(Color(0xFF7C3AED), Color(0xFF9333EA), Color(0xFFEC4899))
+                                        )
+                                    )
+                                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(48.dp)
+                                            .clip(RoundedCornerShape(15.dp))
+                                            .background(Color.White.copy(alpha = 0.22f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(text = "🎨", fontSize = 26.sp)
+                                    }
+                                    Column {
+                                        Text(
+                                            text = "Coloring & Learn Studio",
+                                            fontFamily = GoogleSansFamily,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = 15.5.sp,
+                                            color = Color.White
+                                        )
+                                        Text(
+                                            text = "24 Coloring Pages • Neon Glow • Pixel Art • Tracing • Music",
+                                            fontFamily = GoogleSansFamily,
+                                            fontSize = 11.5.sp,
+                                            color = Color.White.copy(alpha = 0.92f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = Color(0xFFFDE047)
+                                ) {
+                                    Text(
+                                        text = "Open",
+                                        fontFamily = GoogleSansFamily,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 12.sp,
+                                        color = Color(0xFF1E1B4B),
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
                     }
 
                     // 3. "Level 1 stories" Section — Beginner (Easy Words & Short Sentences)

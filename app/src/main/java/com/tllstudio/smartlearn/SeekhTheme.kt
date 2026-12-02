@@ -2744,7 +2744,7 @@ fun FloatingReadingBuddy(
 
 // Redesigned Floating Soft Glass Pill Bottom Navigation Bar (100% Original Vector Icons & Expanding Pill Tabs)
 enum class MainTab {
-    LIBRARY, PRIZES, ACTIVITY
+    LIBRARY, COLORING, PRIZES, ACTIVITY
 }
 
 @Composable
@@ -2758,8 +2758,9 @@ fun SeekhBottomNavigationBar(
     }
     val targetTabIndex = when (selectedTab) {
         MainTab.LIBRARY -> 0f
-        MainTab.PRIZES -> 1f
-        MainTab.ACTIVITY -> 2f
+        MainTab.COLORING -> 1f
+        MainTab.PRIZES -> 2f
+        MainTab.ACTIVITY -> 3f
     }
     // Physics-driven spring sliding position (glides smoothly from button to button with gentle bounce)
     val animatedTabIndex by animateFloatAsState(
@@ -2772,8 +2773,8 @@ fun SeekhBottomNavigationBar(
     )
     // Elastic liquid stretch while the indicator pill is traveling between buttons
     val travelVelocity = kotlin.math.abs(targetTabIndex - animatedTabIndex).coerceIn(0f, 1.5f)
-    val pillScaleX = 1f + travelVelocity * 0.18f
-    val pillScaleY = 1f - travelVelocity * 0.06f
+    val pillScaleX = 1f + travelVelocity * 0.16f
+    val pillScaleY = 1f - travelVelocity * 0.05f
 
     Box(
         modifier = Modifier
@@ -2788,7 +2789,7 @@ fun SeekhBottomNavigationBar(
                 )
             )
             .navigationBarsPadding()
-            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 10.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         val navBarShape = RoundedCornerShape(30.dp)
@@ -2808,18 +2809,18 @@ fun SeekhBottomNavigationBar(
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
-                val slotWidth = maxWidth / 3f
+                val slotWidth = maxWidth / 4f
                 val slidingStartPad = (slotWidth * animatedTabIndex).coerceAtLeast(0.dp)
 
-                // Physically Gliding Liquid Pill Indicator Layer behind the 3 tab buttons (RTL & LTR safe via padding(start)!)
+                // Physically Gliding Liquid Pill Indicator Layer behind the 4 tab buttons
                 Box(
                     modifier = Modifier
                         .padding(start = slidingStartPad)
                         .width(slotWidth)
-                        .height(48.dp)
-                        .padding(horizontal = 3.dp)
+                        .height(52.dp)
+                        .padding(horizontal = 2.dp)
                         .graphicsLayer {
                             scaleX = pillScaleX
                             scaleY = pillScaleY
@@ -2827,41 +2828,55 @@ fun SeekhBottomNavigationBar(
                         .clip(RoundedCornerShape(24.dp))
                         .background(
                             Brush.horizontalGradient(
-                                colors = listOf(
-                                    SeekhGreenSoft,
-                                    Color(0xFFE0F2FE).copy(alpha = 0.85f),
-                                    SeekhGreenSoft
-                                )
+                                colors = if (selectedTab == MainTab.COLORING) {
+                                    listOf(
+                                        Color(0xFFF3E8FF),
+                                        Color(0xFFFCE7F3),
+                                        Color(0xFFF3E8FF)
+                                    )
+                                } else {
+                                    listOf(
+                                        SeekhGreenSoft,
+                                        Color(0xFFE0F2FE).copy(alpha = 0.85f),
+                                        SeekhGreenSoft
+                                    )
+                                }
                             )
                         )
                         .border(
                             width = 1.5.dp,
                             brush = Brush.horizontalGradient(
-                                listOf(
-                                    SeekhGreen500.copy(alpha = 0.42f),
-                                    SeekhBlue500.copy(alpha = 0.35f)
-                                )
+                                if (selectedTab == MainTab.COLORING) {
+                                    listOf(
+                                        Color(0xFF9333EA).copy(alpha = 0.45f),
+                                        Color(0xFFEC4899).copy(alpha = 0.42f)
+                                    )
+                                } else {
+                                    listOf(
+                                        SeekhGreen500.copy(alpha = 0.42f),
+                                        SeekhBlue500.copy(alpha = 0.35f)
+                                    )
+                                }
                             ),
                             shape = RoundedCornerShape(24.dp)
                         ),
                     contentAlignment = Alignment.BottomCenter
                 ) {
-                    // Glowing active indicator bar inside the sliding pill
                     Box(
                         modifier = Modifier
                             .padding(bottom = 3.dp)
                             .width(22.dp)
                             .height(3.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(SeekhGreen500)
+                            .background(if (selectedTab == MainTab.COLORING) Color(0xFF9333EA) else SeekhGreen500)
                     )
                 }
 
-                // Foreground Row of Interactive Tab Buttons
+                // Foreground Row of 4 Interactive Tab Buttons
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .height(52.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -2869,13 +2884,23 @@ fun SeekhBottomNavigationBar(
                         label = uiStrings.tabLibrary,
                         icon = Icons.AutoMirrored.Filled.MenuBook,
                         isSelected = selectedTab == MainTab.LIBRARY,
+                        activeColor = SeekhGreen500,
                         onClick = { onTabSelected(MainTab.LIBRARY) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    BottomNavTabItem(
+                        label = uiStrings.tabColoring,
+                        icon = Icons.Default.Palette,
+                        isSelected = selectedTab == MainTab.COLORING,
+                        activeColor = Color(0xFF9333EA),
+                        onClick = { onTabSelected(MainTab.COLORING) },
                         modifier = Modifier.weight(1f)
                     )
                     BottomNavTabItem(
                         label = uiStrings.tabPrizes,
                         icon = Icons.Default.EmojiEvents,
                         isSelected = selectedTab == MainTab.PRIZES,
+                        activeColor = SeekhGreen500,
                         onClick = { onTabSelected(MainTab.PRIZES) },
                         modifier = Modifier.weight(1f)
                     )
@@ -2883,6 +2908,7 @@ fun SeekhBottomNavigationBar(
                         label = uiStrings.tabActivity,
                         icon = Icons.Default.Insights,
                         isSelected = selectedTab == MainTab.ACTIVITY,
+                        activeColor = SeekhGreen500,
                         onClick = { onTabSelected(MainTab.ACTIVITY) },
                         modifier = Modifier.weight(1f)
                     )
@@ -2897,16 +2923,17 @@ private fun BottomNavTabItem(
     label: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     isSelected: Boolean,
+    activeColor: Color = SeekhGreen500,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val contentColor by animateColorAsState(
-        targetValue = if (isSelected) SeekhGreen500 else SeekhTabUnselected,
+        targetValue = if (isSelected) activeColor else SeekhTabUnselected,
         animationSpec = tween(260, easing = FastOutSlowInEasing),
         label = "tab_fg"
     )
     val iconScale by animateFloatAsState(
-        targetValue = if (isSelected) 1.18f else 0.98f,
+        targetValue = if (isSelected) 1.15f else 0.96f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium
@@ -2914,7 +2941,7 @@ private fun BottomNavTabItem(
         label = "tab_icon_scale"
     )
     val liftOffsetY by animateFloatAsState(
-        targetValue = if (isSelected) -2.2f else 0f,
+        targetValue = if (isSelected) -1.5f else 0f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMediumLow
@@ -2932,36 +2959,37 @@ private fun BottomNavTabItem(
         }
     }
 
-    Row(
+    Column(
         modifier = modifier
             .fillMaxHeight()
             .clip(RoundedCornerShape(24.dp))
             .bouncyClick(scaleDown = 0.91f, onClick = onClick)
             .offset(y = liftOffsetY.dp)
-            .padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
             tint = contentColor,
             modifier = Modifier
-                .size(21.dp)
+                .size(20.dp)
                 .graphicsLayer {
                     scaleX = iconScale
                     scaleY = iconScale
                     rotationZ = wiggleAngle.value
                 }
         )
-        Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = label,
             fontFamily = GoogleSansFamily,
             fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
-            fontSize = if (isSelected) 13.5.sp else 13.sp,
+            fontSize = 11.sp,
             color = contentColor,
-            maxLines = 1
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
 }

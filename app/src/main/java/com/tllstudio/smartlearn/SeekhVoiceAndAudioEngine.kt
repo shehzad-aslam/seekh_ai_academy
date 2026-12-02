@@ -29,7 +29,7 @@ class SeekhVoiceAndAudioEngine(
     private val onSpeechRecognizedWords: (List<String>) -> Unit = {}
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val audioExecutor = Executors.newSingleThreadExecutor()
+    private val audioExecutor = Executors.newFixedThreadPool(4)
     private var tts: TextToSpeech? = null
     private var isTtsReady = false
     private var mediaPlayer: MediaPlayer? = null
@@ -240,6 +240,158 @@ class SeekhVoiceAndAudioEngine(
         val safeIdx = index.mod(36).coerceAtLeast(0)
         playTapSound()
         playAssetAudioSafe("phonemes/$safeIdx.ogg")
+    }
+
+    // 7. Musical Island & Coloring Studio Polyphonic Synthesized Instruments
+    fun playPianoNote(freqHz: Double) {
+        if (!isSoundEnabled) return
+        audioExecutor.execute {
+            try {
+                val sampleRate = 24000
+                val durationMs = 420
+                val count = (sampleRate * durationMs) / 1000
+                val pcm = ShortArray(count)
+                for (i in 0 until count) {
+                    val t = i.toDouble() / sampleRate
+                    val attack = (i.toDouble() / (sampleRate * 0.008)).coerceAtMost(1.0)
+                    val decay = exp(-4.8 * (i.toDouble() / count))
+                    val wave = 0.62 * sin(2.0 * PI * freqHz * t) +
+                        0.26 * sin(4.0 * PI * freqHz * t) +
+                        0.12 * sin(6.0 * PI * freqHz * t)
+                    val sample = wave * attack * decay * 0.42
+                    pcm[i] = (sample * Short.MAX_VALUE).toInt()
+                        .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+                }
+                playPcmBuffer(pcm, sampleRate)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    fun playXylophoneNote(freqHz: Double) {
+        if (!isSoundEnabled) return
+        audioExecutor.execute {
+            try {
+                val sampleRate = 24000
+                val durationMs = 300
+                val count = (sampleRate * durationMs) / 1000
+                val pcm = ShortArray(count)
+                for (i in 0 until count) {
+                    val t = i.toDouble() / sampleRate
+                    val attack = (i.toDouble() / (sampleRate * 0.004)).coerceAtMost(1.0)
+                    val decay = exp(-6.8 * (i.toDouble() / count))
+                    val wave = 0.72 * sin(2.0 * PI * freqHz * t) +
+                        0.28 * sin(2.0 * PI * freqHz * 3.0 * t) * exp(-10.0 * (i.toDouble() / count))
+                    val sample = wave * attack * decay * 0.44
+                    pcm[i] = (sample * Short.MAX_VALUE).toInt()
+                        .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+                }
+                playPcmBuffer(pcm, sampleRate)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    fun playDrumSound(drumType: String) {
+        if (!isSoundEnabled) return
+        audioExecutor.execute {
+            try {
+                val sampleRate = 24000
+                val rng = java.util.Random(System.nanoTime())
+                val durationMs = when (drumType) {
+                    "CYMBAL" -> 340
+                    "KICK" -> 210
+                    "SNARE" -> 170
+                    "HIHAT" -> 95
+                    else -> 190
+                }
+                val count = (sampleRate * durationMs) / 1000
+                val pcm = ShortArray(count)
+                for (i in 0 until count) {
+                    val t = i.toDouble() / sampleRate
+                    val p = i.toDouble() / count
+                    val sample = when (drumType) {
+                        "KICK" -> {
+                            val freq = 165.0 * exp(-7.5 * p) + 42.0
+                            sin(2.0 * PI * freq * t) * exp(-5.2 * p) * 0.65
+                        }
+                        "SNARE" -> {
+                            val tone = sin(2.0 * PI * (195.0 - 55.0 * p) * t) * exp(-8.0 * p) * 0.45
+                            val noise = (rng.nextDouble() * 2.0 - 1.0) * exp(-7.0 * p) * 0.40
+                            (tone + noise) * 0.65
+                        }
+                        "HIHAT" -> {
+                            val noise = (rng.nextDouble() * 2.0 - 1.0)
+                            val shimmer = sin(2.0 * PI * 6400.0 * t) * 0.35 + noise * 0.65
+                            shimmer * exp(-12.0 * p) * 0.38
+                        }
+                        "TOM_HIGH" -> {
+                            val freq = 240.0 * exp(-3.0 * p) + 125.0
+                            sin(2.0 * PI * freq * t) * exp(-5.5 * p) * 0.55
+                        }
+                        "TOM_LOW" -> {
+                            val freq = 155.0 * exp(-2.8 * p) + 80.0
+                            sin(2.0 * PI * freq * t) * exp(-5.2 * p) * 0.58
+                        }
+                        else -> { // CYMBAL
+                            val noise = (rng.nextDouble() * 2.0 - 1.0)
+                            val metal = sin(2.0 * PI * 3210.0 * t) * 0.25 + sin(2.0 * PI * 5180.0 * t) * 0.25 + noise * 0.5
+                            metal * exp(-4.8 * p) * 0.38
+                        }
+                    }
+                    pcm[i] = (sample * Short.MAX_VALUE).toInt()
+                        .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+                }
+                playPcmBuffer(pcm, sampleRate)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    fun playPaintSplashSound() {
+        if (!isSoundEnabled) return
+        playSynthesizedNotes(
+            listOf(
+                NoteSpec(440.0, 42, 0.25f),
+                NoteSpec(698.46, 55, 0.28f)
+            )
+        )
+    }
+
+    fun playSparkleChime() {
+        if (!isSoundEnabled) return
+        playSynthesizedNotes(
+            listOf(
+                NoteSpec(880.0, 50, 0.24f),
+                NoteSpec(1174.66, 55, 0.26f),
+                NoteSpec(1396.91, 75, 0.28f)
+            )
+        )
+    }
+
+    fun playOceanWaveSound() {
+        if (!isSoundEnabled) return
+        audioExecutor.execute {
+            try {
+                val sampleRate = 24000
+                val durationMs = 680
+                val count = (sampleRate * durationMs) / 1000
+                val pcm = ShortArray(count)
+                val rng = java.util.Random(42L)
+                var smooth = 0.0
+                for (i in 0 until count) {
+                    val p = i.toDouble() / count
+                    val env = sin(PI * p) // Smooth swell in and out like ocean surf
+                    val raw = rng.nextDouble() * 2.0 - 1.0
+                    smooth = smooth * 0.86 + raw * 0.14 // Low-pass warm surf filter
+                    val sample = smooth * env * 0.55
+                    pcm[i] = (sample * Short.MAX_VALUE).toInt()
+                        .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+                }
+                playPcmBuffer(pcm, sampleRate)
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private data class NoteSpec(val freqHz: Double, val durationMs: Int, val amplitude: Float)

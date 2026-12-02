@@ -44,7 +44,16 @@ enum class AppScreen {
     GAME_MISSING_SOUND,
     GAME_LISTEN_FIND,
     GAME_OPPOSITES,
-    GAME_COUNT_COLOR
+    GAME_COUNT_COLOR,
+    COLORING_BOOK_STUDIO,
+    COLORING_NEON_GLOW,
+    COLORING_PIXEL_ART,
+    COLORING_SAND_DRAW,
+    COLORING_MANDALA,
+    COLORING_GLITTER_TRACING,
+    COLORING_MUSIC_ISLAND,
+    COLORING_MATH_MEMORY,
+    COLORING_GALLERY
 }
 
 class MainActivity : ComponentActivity() {
@@ -279,7 +288,15 @@ fun SeekhRootApp(
             currentScreen == AppScreen.GAME_MISSING_SOUND ||
             currentScreen == AppScreen.GAME_LISTEN_FIND ||
             currentScreen == AppScreen.GAME_OPPOSITES ||
-            currentScreen == AppScreen.GAME_COUNT_COLOR
+            currentScreen == AppScreen.GAME_COUNT_COLOR ||
+            currentScreen == AppScreen.COLORING_BOOK_STUDIO ||
+            currentScreen == AppScreen.COLORING_NEON_GLOW ||
+            currentScreen == AppScreen.COLORING_PIXEL_ART ||
+            currentScreen == AppScreen.COLORING_SAND_DRAW ||
+            currentScreen == AppScreen.COLORING_MANDALA ||
+            currentScreen == AppScreen.COLORING_GLITTER_TRACING ||
+            currentScreen == AppScreen.COLORING_MUSIC_ISLAND ||
+            currentScreen == AppScreen.COLORING_MATH_MEMORY
         if (isLearningScreen && profiles.isNotEmpty()) {
             while (true) {
                 delay(15000)
@@ -403,6 +420,43 @@ fun SeekhRootApp(
                 selectedMainTab = MainTab.LIBRARY
                 currentScreen = AppScreen.MAIN_HOME
                 showAiStoryDialog = true
+                onConsumeExternalCommand()
+            }
+            "COLORING" -> {
+                scope.launch { drawerState.close() }
+                screenHistory.clear()
+                selectedMainTab = MainTab.COLORING
+                currentScreen = AppScreen.MAIN_HOME
+                onConsumeExternalCommand()
+            }
+            "COLORING_BOOK" -> {
+                screenHistory.clear()
+                screenHistory.add(AppScreen.MAIN_HOME)
+                currentScreen = AppScreen.COLORING_BOOK_STUDIO
+                onConsumeExternalCommand()
+            }
+            "NEON" -> {
+                screenHistory.clear()
+                screenHistory.add(AppScreen.MAIN_HOME)
+                currentScreen = AppScreen.COLORING_NEON_GLOW
+                onConsumeExternalCommand()
+            }
+            "PIXEL" -> {
+                screenHistory.clear()
+                screenHistory.add(AppScreen.MAIN_HOME)
+                currentScreen = AppScreen.COLORING_PIXEL_ART
+                onConsumeExternalCommand()
+            }
+            "TRACING" -> {
+                screenHistory.clear()
+                screenHistory.add(AppScreen.MAIN_HOME)
+                currentScreen = AppScreen.COLORING_GLITTER_TRACING
+                onConsumeExternalCommand()
+            }
+            "MUSIC" -> {
+                screenHistory.clear()
+                screenHistory.add(AppScreen.MAIN_HOME)
+                currentScreen = AppScreen.COLORING_MUSIC_ISLAND
                 onConsumeExternalCommand()
             }
         }
@@ -756,9 +810,43 @@ fun SeekhRootApp(
                                         voiceEngine.playTapSound()
                                         showAiStoryDialog = true
                                     },
+                                    onOpenColoringStudio = {
+                                        voiceEngine.playTapSound()
+                                        selectedMainTab = MainTab.COLORING
+                                    },
                                     onOpenLanguageSettings = {
                                         isLanguageFromDrawer = true
                                         navigateTo(AppScreen.LANGUAGE_SELECTION)
+                                    },
+                                    onSpeakText = { voiceEngine.speak(it) }
+                                )
+                            }
+
+                            MainTab.COLORING -> {
+                                ColoringLearnHubScreen(
+                                    profile = activeProfile,
+                                    selectedLanguage = selectedLanguage,
+                                    onMenuClick = { scope.launch { drawerState.open() } },
+                                    onProfileClick = { navigateTo(AppScreen.PROFILE_SWITCHER) },
+                                    onStarClick = {
+                                        voiceEngine.playTapSound()
+                                        selectedMainTab = MainTab.PRIZES
+                                    },
+                                    onOpenMode = { mode ->
+                                        val target = when (mode) {
+                                            ColoringStudioMode.COLORING_BOOK -> AppScreen.COLORING_BOOK_STUDIO
+                                            ColoringStudioMode.NEON_GLOW -> AppScreen.COLORING_NEON_GLOW
+                                            ColoringStudioMode.PIXEL_ART -> AppScreen.COLORING_PIXEL_ART
+                                            ColoringStudioMode.SAND_DRAW -> AppScreen.COLORING_SAND_DRAW
+                                            ColoringStudioMode.MANDALA_ART -> AppScreen.COLORING_MANDALA
+                                            ColoringStudioMode.GLITTER_TRACING -> AppScreen.COLORING_GLITTER_TRACING
+                                            ColoringStudioMode.MUSIC_ISLAND -> AppScreen.COLORING_MUSIC_ISLAND
+                                            ColoringStudioMode.CREATIVE_GAMES -> AppScreen.COLORING_MATH_MEMORY
+                                        }
+                                        navigateTo(target)
+                                    },
+                                    onOpenGallery = {
+                                        navigateTo(AppScreen.COLORING_GALLERY)
                                     },
                                     onSpeakText = { voiceEngine.speak(it) }
                                 )
@@ -971,6 +1059,7 @@ fun SeekhRootApp(
                             onClick = {
                                 val msg = when (selectedMainTab) {
                                     MainTab.LIBRARY -> "Hi! I'm Noor. Tap any storybook to read with me, or play a word game!"
+                                    MainTab.COLORING -> "Welcome to Coloring and Learn Studio! Paint drawings, draw neon glow art, trace letters, or play music!"
                                     MainTab.PRIZES -> "You have ${activeProfile.stars} golden stars! Keep reading to unlock more trophies!"
                                     MainTab.ACTIVITY -> "You read ${activeProfile.minutesReadToday} minutes today! Awesome job!"
                                 }
@@ -1223,6 +1312,78 @@ fun SeekhRootApp(
                     selectedLanguageCode = selectedLangCode,
                     onSpeakText = { voiceEngine.speak(it) },
                     onAwardStars = { awardStarsToActiveProfile(it, isFromGame = true) },
+                    onBack = { navigateBack() }
+                )
+            }
+
+            AppScreen.COLORING_BOOK_STUDIO -> {
+                ColoringBookStudioScreen(
+                    selectedLanguageCode = selectedLangCode,
+                    voiceEngine = voiceEngine,
+                    onAwardStars = { awardStarsToActiveProfile(it, isFromGame = true) },
+                    onBack = { navigateBack() }
+                )
+            }
+
+            AppScreen.COLORING_NEON_GLOW -> {
+                NeonGlowStudioScreen(
+                    voiceEngine = voiceEngine,
+                    onAwardStars = { awardStarsToActiveProfile(it, isFromGame = true) },
+                    onBack = { navigateBack() }
+                )
+            }
+
+            AppScreen.COLORING_PIXEL_ART -> {
+                PixelArtStudioScreen(
+                    voiceEngine = voiceEngine,
+                    onAwardStars = { awardStarsToActiveProfile(it, isFromGame = true) },
+                    onBack = { navigateBack() }
+                )
+            }
+
+            AppScreen.COLORING_SAND_DRAW -> {
+                BeachSandStudioScreen(
+                    voiceEngine = voiceEngine,
+                    onAwardStars = { awardStarsToActiveProfile(it, isFromGame = true) },
+                    onBack = { navigateBack() }
+                )
+            }
+
+            AppScreen.COLORING_MANDALA -> {
+                MandalaColoringStudioScreen(
+                    voiceEngine = voiceEngine,
+                    onAwardStars = { awardStarsToActiveProfile(it, isFromGame = true) },
+                    onBack = { navigateBack() }
+                )
+            }
+
+            AppScreen.COLORING_GLITTER_TRACING -> {
+                GlitterTracingStudioScreen(
+                    voiceEngine = voiceEngine,
+                    onAwardStars = { awardStarsToActiveProfile(it, isFromGame = true) },
+                    onBack = { navigateBack() }
+                )
+            }
+
+            AppScreen.COLORING_MUSIC_ISLAND -> {
+                MusicalIslandStudioScreen(
+                    voiceEngine = voiceEngine,
+                    onAwardStars = { awardStarsToActiveProfile(it, isFromGame = true) },
+                    onBack = { navigateBack() }
+                )
+            }
+
+            AppScreen.COLORING_MATH_MEMORY -> {
+                CreativeMathAndMemoryStudioScreen(
+                    voiceEngine = voiceEngine,
+                    onAwardStars = { awardStarsToActiveProfile(it, isFromGame = true) },
+                    onBack = { navigateBack() }
+                )
+            }
+
+            AppScreen.COLORING_GALLERY -> {
+                MyArtGalleryStudioScreen(
+                    voiceEngine = voiceEngine,
                     onBack = { navigateBack() }
                 )
             }

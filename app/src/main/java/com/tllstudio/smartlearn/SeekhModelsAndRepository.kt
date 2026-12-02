@@ -159,6 +159,7 @@ data class WordTutorDetails(
 data class SeekhAppStrings(
     val isRtl: Boolean,
     val tabLibrary: String,
+    val tabColoring: String = "Coloring",
     val tabPrizes: String,
     val tabActivity: String,
     val readCta: String,
@@ -208,6 +209,7 @@ object SeekhCatalog {
             "en_ur" -> SeekhAppStrings(
                 isRtl = true,
                 tabLibrary = "لائبریری",
+                tabColoring = "رنگ بھریں",
                 tabPrizes = "انعامات",
                 tabActivity = "سرگرمی",
                 readCta = "پڑھیں",
@@ -279,6 +281,7 @@ object SeekhCatalog {
             "en_hi" -> SeekhAppStrings(
                 isRtl = false,
                 tabLibrary = "लाइब्रेरी",
+                tabColoring = "रंग भरें",
                 tabPrizes = "इनाम",
                 tabActivity = "गतिविधि",
                 readCta = "पढ़ें",
@@ -350,6 +353,7 @@ object SeekhCatalog {
             "en_ar" -> SeekhAppStrings(
                 isRtl = true,
                 tabLibrary = "المكتبة",
+                tabColoring = "تلوين",
                 tabPrizes = "الجوائز",
                 tabActivity = "النشاط",
                 readCta = "اقرأ",
@@ -421,6 +425,7 @@ object SeekhCatalog {
             "en_es" -> SeekhAppStrings(
                 isRtl = false,
                 tabLibrary = "Biblioteca",
+                tabColoring = "Colorear",
                 tabPrizes = "Premios",
                 tabActivity = "Actividad",
                 readCta = "Leer",
@@ -481,6 +486,7 @@ object SeekhCatalog {
             "en_pt" -> SeekhAppStrings(
                 isRtl = false,
                 tabLibrary = "Biblioteca",
+                tabColoring = "Colorir",
                 tabPrizes = "Prêmios",
                 tabActivity = "Atividade",
                 readCta = "Ler",
@@ -540,6 +546,7 @@ object SeekhCatalog {
             "en_bn" -> SeekhAppStrings(
                 isRtl = false,
                 tabLibrary = "লাইব্রেরি",
+                tabColoring = "রং করা",
                 tabPrizes = "পুরস্কার",
                 tabActivity = "অগ্রগতি",
                 readCta = "পড়ুন",
@@ -592,6 +599,7 @@ object SeekhCatalog {
             "en_ta" -> SeekhAppStrings(
                 isRtl = false,
                 tabLibrary = "நூலகம்",
+                tabColoring = "வண்ணம்",
                 tabPrizes = "பரிசுகள்",
                 tabActivity = "செயல்பாடு",
                 readCta = "படிக்க",
@@ -644,6 +652,7 @@ object SeekhCatalog {
             "en_te" -> SeekhAppStrings(
                 isRtl = false,
                 tabLibrary = "లైబ్రరీ",
+                tabColoring = "రంగులు",
                 tabPrizes = "బహుమతులు",
                 tabActivity = "ప్రగతి",
                 readCta = "చదవండి",
@@ -696,6 +705,7 @@ object SeekhCatalog {
             "en_mr" -> SeekhAppStrings(
                 isRtl = false,
                 tabLibrary = "लायब्ररी",
+                tabColoring = "रंगकाम",
                 tabPrizes = "बक्षिसे",
                 tabActivity = "प्रगती",
                 readCta = "वाचा",
@@ -748,6 +758,7 @@ object SeekhCatalog {
             "en_gu" -> SeekhAppStrings(
                 isRtl = false,
                 tabLibrary = "લાઇબ્રેરી",
+                tabColoring = "રંગપૂરણી",
                 tabPrizes = "ઇનામો",
                 tabActivity = "પ્રગતિ",
                 readCta = "વાંચો",
@@ -800,6 +811,7 @@ object SeekhCatalog {
             else -> SeekhAppStrings(
                 isRtl = false,
                 tabLibrary = "Library",
+                tabColoring = "Coloring",
                 tabPrizes = "Prizes",
                 tabActivity = "Activity",
                 readCta = "Read",
